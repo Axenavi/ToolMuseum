@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "toolmuseum:item/broken_golden_pickaxe"
+  }
+}

@@ -50,9 +50,15 @@ record Exhibit(long id, ItemStack tool, boolean broken, LocalDate added, Map<Str
         int max = Tools.maxDurability(tool);
         if (broken) return line("Durability: broken (0 / " + Tools.number(max) + ")", NamedTextColor.RED);
         if (tool.getItemMeta().isUnbreakable()) return line("Durability: unbreakable", NamedTextColor.AQUA);
+        String left = Tools.number(Tools.durability(tool)) + " / " + Tools.number(max);
+        return line("Durability: " + (Tools.isBroken(tool) ? "broken (" + left + ")" : left), color(tool));
+    }
+
+    static TextColor color(ItemStack tool) {
+        if (tool.getItemMeta().isUnbreakable()) return NamedTextColor.AQUA;
+        int max = Tools.maxDurability(tool);
         int left = Tools.durability(tool);
-        TextColor color = left * 2 > max ? NamedTextColor.GREEN : left * 5 > max ? NamedTextColor.YELLOW : NamedTextColor.RED;
-        return line("Durability: " + Tools.number(left) + " / " + Tools.number(max), color);
+        return left * 2 > max ? NamedTextColor.GREEN : left * 5 > max ? NamedTextColor.YELLOW : NamedTextColor.RED;
     }
 
     static Component line(String text, TextColor color) {

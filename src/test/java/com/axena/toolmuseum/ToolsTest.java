@@ -42,6 +42,25 @@ class ToolsTest {
     }
 
     @Test
+    void aToolIsBrokenAtItsLastPoint() {
+        ItemStack tool = new ItemStack(Material.IRON_AXE);
+        Tools.setDurability(tool, 2);
+        assertFalse(Tools.isBroken(tool));
+        Tools.setDurability(tool, 1);
+        assertTrue(Tools.isBroken(tool));
+        tool.editMeta(meta -> meta.setUnbreakable(true));
+        assertFalse(Tools.isBroken(tool));
+    }
+
+    @Test
+    void theBarIsOnlyEmptyForABrokenTool() {
+        assertEquals(40, Showcase.filled(250, 250));
+        assertEquals(20, Showcase.filled(125, 250));
+        assertEquals(1, Showcase.filled(2, 250));
+        assertEquals(0, Showcase.filled(1, 250));
+    }
+
+    @Test
     void aToolKeepsItsId() {
         ItemStack tool = new ItemStack(Material.IRON_AXE);
         assertNull(Tools.id(tool));

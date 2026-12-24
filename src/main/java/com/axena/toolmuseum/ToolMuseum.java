@@ -28,6 +28,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 import java.util.logging.Level;
 import java.util.stream.Stream;
@@ -39,6 +40,10 @@ public class ToolMuseum extends JavaPlugin implements Listener, TabExecutor {
     private UpdateCheck updates;
     private ReloadCommand reload;
     private MuseumStore store;
+    private BrokenTools brokenTools;
+    private BrokenToolsPack pack;
+    private Showcases showcases;
+    private boolean neverBreak;
     private boolean keepBroken;
     private int minBlocks;
     private int maxTools;
@@ -55,7 +60,11 @@ public class ToolMuseum extends JavaPlugin implements Listener, TabExecutor {
         }
         updates = new UpdateCheck(this, "Axenavi/ToolMuseum", "toolmuseum.update");
         Bukkit.getPluginManager().registerEvents(updates, this);
+        brokenTools = new BrokenTools();
+        pack = new BrokenToolsPack();
+        showcases = new Showcases(this, this::look, this::openBlocks);
         loadSettings();
+        for (Listener part : List.of(brokenTools, pack, showcases)) Bukkit.getPluginManager().registerEvents(part, this);
         reload = new ReloadCommand(this, this::loadSettings);
         getCommand("museum").setExecutor(this);
         Bukkit.getPluginManager().registerEvents(this, this);
@@ -63,6 +72,10 @@ public class ToolMuseum extends JavaPlugin implements Listener, TabExecutor {
     }
 
     private void loadSettings() {
+        neverBreak = getConfig().getBoolean("tools-never-break", true);
+        brokenTools.setEnabled(neverBreak);
+        pack.setEnabled(neverBreak && getConfig().getBoolean("resource-pack", true));
+        showcases.load(getConfig().getBoolean("frame-showcase", true), getConfig().getBoolean("showcase-spins", true));
         keepBroken = getConfig().getBoolean("keep-broken-tools", true);
         minBlocks = getConfig().getInt("min-blocks", 100);
         maxTools = Math.clamp(getConfig().getInt("max-tools", Menu.SPACE), 1, Menu.SPACE);
@@ -76,6 +89,7 @@ public class ToolMuseum extends JavaPlugin implements Listener, TabExecutor {
             if (openMenu(player) != null) player.closeInventory();
         }
         if (store == null) return;
+        if (showcases != null) showcases.closeAll();
         try {
             store.close();
         } catch (SQLException e) {
@@ -146,7 +160,7 @@ public class ToolMuseum extends JavaPlugin implements Listener, TabExecutor {
             if (action.equals("add")) {
                 addTool(player, player.getInventory().getHeldItemSlot());
             } else if (action.equals("tool")) {
-                player.openInventory(new Menu.Blocks(exhibit(held.clone()), 0, null).getInventory());
+                openBlocks(player, held.clone());
             } else if (visit) {
                 OfflinePlayer owner = Bukkit.getOfflinePlayerIfCached(args[0]);
                 if (owner == null) return tell(player, "Nobody called " + args[0] + " has played here.", NamedTextColor.RED);
@@ -178,11 +192,24 @@ public class ToolMuseum extends JavaPlugin implements Listener, TabExecutor {
             ItemStack tool = ItemStack.deserializeBytes(row.item());
             exhibits.add(new Exhibit(row.id(), tool, row.broken(), row.added(), store.blocks(Tools.id(tool))));
         }
-        return new Menu.Museum(owner, name, own, exhibits);
+        return new Menu.Museum(owner, name, own, neverBreak, exhibits);
     }
 
     private Exhibit exhibit(ItemStack tool) throws SQLException {
         return new Exhibit(0, tool, false, null, store.blocks(Tools.id(tool)));
+    }
+
+    private Exhibit look(ItemStack tool) {
+        try {
+            return exhibit(tool);
+        } catch (SQLException e) {
+            getLogger().log(Level.WARNING, "Could not use museum.db", e);
+            return new Exhibit(0, tool, false, null, Map.of());
+        }
+    }
+
+    private void openBlocks(Player player, ItemStack tool) {
+        player.openInventory(new Menu.Blocks(look(tool), 0, null).getInventory());
     }
 
     private static Menu openMenu(Player player) {
@@ -228,13 +255,12 @@ public class ToolMuseum extends JavaPlugin implements Listener, TabExecutor {
         if (click == ClickType.LEFT) return new Menu.Blocks(exhibit, 0, museum);
         if (!museum.own) return null;
 
-        if (exhibit.broken()) {
-            if (click != ClickType.CONTROL_DROP) return null;
+        if (exhibit.broken() && click == ClickType.CONTROL_DROP) {
             store.remove(exhibit.id());
             player.playSound(player.getLocation(), Sound.ENTITY_ITEM_BREAK, 0.7f, 0.8f);
             return reopen(museum);
         }
-        if (click != ClickType.RIGHT) return null;
+        if (click != ClickType.RIGHT || !museum.mayTake(exhibit)) return null;
         if (player.getInventory().firstEmpty() == -1) {
             tell(player, "Your inventory is full.", NamedTextColor.RED);
             return null;

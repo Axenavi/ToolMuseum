@@ -16,6 +16,9 @@ permissions:
   toolmuseum.view:
     description: Visit museums of other players
     default: true
+  toolmuseum.showcase:
+    description: Show tools in item frames as 3D objects
+    default: true
   toolmuseum.reload:
     description: Reload the config
     default: op

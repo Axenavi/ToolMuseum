@@ -52,6 +52,11 @@ final class Tools {
         return maxDurability(tool) - (tool.getItemMeta() instanceof Damageable meta ? meta.getDamage() : 0);
     }
 
+    /** The last point is never used up, so a tool with nothing else left is broken. */
+    static boolean isBroken(ItemStack tool) {
+        return maxDurability(tool) > 1 && durability(tool) <= 1 && !tool.getItemMeta().isUnbreakable();
+    }
+
     static void setDurability(ItemStack tool, int left) {
         int max = maxDurability(tool);
         tool.editMeta(Damageable.class, meta -> meta.setDamage(max - left));

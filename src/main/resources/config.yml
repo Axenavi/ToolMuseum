@@ -1,4 +1,16 @@
-# Put tools in their owner's museum when they break.
+# Tools stop at their last point of durability instead of breaking.
+# They cannot be used until they are mended or repaired.
+tools-never-break: true
+
+# Offer players a small resource pack that shows broken tools with their own look.
+# The game downloads it from GitHub. Players can say no, and then see normal tools.
+resource-pack: true
+
+# Show tools that players put in item frames as 3D objects.
+frame-showcase: true
+showcase-spins: true
+
+# Only if tools-never-break is off: put tools in their owner's museum when they break.
 keep-broken-tools: true
 
 # Broken tools that broke fewer blocks than this are not kept.

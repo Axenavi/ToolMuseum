@@ -50,29 +50,36 @@ abstract sealed class Menu implements InventoryHolder {
         final String ownerName;
         /** Whether the player who looks at this owns it. */
         final boolean own;
+        /** Whether broken tools can be taken back to repair them. */
+        final boolean repairable;
         private final List<Exhibit> exhibits;
 
-        Museum(UUID owner, String ownerName, boolean own, List<Exhibit> exhibits) {
+        Museum(UUID owner, String ownerName, boolean own, boolean repairable, List<Exhibit> exhibits) {
             super(Component.text(own ? "Your tool museum" : "Tool museum of " + ownerName));
             this.owner = owner;
             this.ownerName = ownerName;
             this.own = own;
+            this.repairable = repairable;
             this.exhibits = exhibits;
             for (int i = 0; i < Math.min(SPACE, exhibits.size()); i++) {
                 Exhibit exhibit = exhibits.get(i);
                 List<Component> hints = new ArrayList<>();
                 hints.add(Exhibit.line("Click to see every block", NamedTextColor.YELLOW));
                 if (own) {
-                    hints.add(exhibit.broken() ? Exhibit.line("Ctrl + drop key to throw it away", NamedTextColor.YELLOW)
-                            : Exhibit.line("Right-click to take it back", NamedTextColor.YELLOW));
+                    if (mayTake(exhibit)) hints.add(Exhibit.line("Right-click to take it back", NamedTextColor.YELLOW));
+                    if (exhibit.broken()) hints.add(Exhibit.line("Ctrl + drop key to throw it away", NamedTextColor.YELLOW));
                 }
                 inventory.setItem(i, exhibit.icon(hints));
             }
             if (own) {
                 inventory.setItem(MIDDLE, button(Material.BOOK, Component.text(exhibits.size() + (exhibits.size() == 1 ? " tool" : " tools")),
                         Exhibit.line("Click a tool in your inventory to add it.", NamedTextColor.GRAY),
-                        Exhibit.line("Tools that break come here by themselves.", NamedTextColor.GRAY)));
+                        Exhibit.line(repairable ? "Put one in an item frame to show it in 3D." : "Tools that break come here by themselves.", NamedTextColor.GRAY)));
             }
+        }
+
+        boolean mayTake(Exhibit exhibit) {
+            return own && (repairable || !exhibit.broken());
         }
 
         /** Returns null if there is no tool in the slot. */
