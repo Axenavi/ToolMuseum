@@ -28,6 +28,16 @@ final class Tools {
                 || type.endsWith("_HOE") || type.endsWith("_SWORD") || type.equals("SHEARS");
     }
 
+    /** Tools, and other things that wear out: armor, bows and elytra. */
+    static boolean fitsShowcase(ItemStack item) {
+        return item != null && fitsShowcase(item.getType().name());
+    }
+
+    static boolean fitsShowcase(String type) {
+        return isTool(type) || type.endsWith("_HELMET") || type.endsWith("_CHESTPLATE") || type.endsWith("_LEGGINGS")
+                || type.endsWith("_BOOTS") || type.equals("BOW") || type.equals("CROSSBOW") || type.equals("ELYTRA");
+    }
+
     /** Returns null if the tool has not broken a block yet. */
     static UUID id(ItemStack tool) {
         String id = tool.getPersistentDataContainer().get(ID, PersistentDataType.STRING);
@@ -52,9 +62,9 @@ final class Tools {
         return maxDurability(tool) - (tool.getItemMeta() instanceof Damageable meta ? meta.getDamage() : 0);
     }
 
-    /** The last point is never used up, so a tool with nothing else left is broken. */
+    /** Tools and elytra keep their last point, so one with nothing else left is broken. Armor and bows still work with it. */
     static boolean isBroken(ItemStack tool) {
-        return maxDurability(tool) > 1 && durability(tool) <= 1 && !tool.getItemMeta().isUnbreakable();
+        return (isTool(tool) || tool.getType() == Material.ELYTRA) && maxDurability(tool) > 1 && durability(tool) <= 1 && !tool.getItemMeta().isUnbreakable();
     }
 
     static void setDurability(ItemStack tool, int left) {

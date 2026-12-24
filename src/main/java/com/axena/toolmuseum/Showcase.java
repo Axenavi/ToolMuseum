@@ -116,7 +116,8 @@ final class Showcase {
         written = true;
         Exhibit exhibit = look.apply(tool);
         text.text(describe(exhibit));
-        text.teleport(textLocation(4 + Math.min(BLOCKS_IN_TEXT, exhibit.blocks().size())));
+        int blockLines = Tools.isTool(tool) ? 1 + Math.min(BLOCKS_IN_TEXT, exhibit.blocks().size()) : 0;
+        text.teleport(textLocation(3 + blockLines));
     }
 
     /** Below the tool, or above it if there is no room below. */
@@ -147,20 +148,21 @@ final class Showcase {
         TextColor color = Exhibit.color(tool);
         TextComponent.Builder text = Component.text().append(Tools.name(tool).colorIfAbsent(NamedTextColor.GOLD)).appendNewline();
         if (tool.getItemMeta().isUnbreakable()) {
-            text.append(Component.text("Unbreakable", color)).appendNewline();
+            text.append(Component.text("Unbreakable", color));
         } else {
             int filled = filled(left, max);
             text.append(Component.text("|".repeat(filled), color)).append(Component.text("|".repeat(BAR_LENGTH - filled), NamedTextColor.DARK_GRAY)).appendNewline();
-            text.append(Component.text(Tools.isBroken(tool) ? "Broken" : Tools.number(left) + " / " + Tools.number(max), color)).appendNewline();
+            text.append(Component.text(Tools.isBroken(tool) ? "Broken" : Tools.number(left) + " / " + Tools.number(max), color));
         }
-        text.append(Component.text(Tools.number(exhibit.total()) + " blocks broken", NamedTextColor.WHITE));
+        if (!Tools.isTool(tool)) return text.build();
+        text.appendNewline().append(Component.text(Tools.number(exhibit.total()) + " blocks broken", NamedTextColor.WHITE));
         exhibit.blocks().entrySet().stream().limit(BLOCKS_IN_TEXT).forEach((Map.Entry<String, Long> block) -> text.appendNewline()
                 .append(Component.text(Tools.number(block.getValue()) + " ", NamedTextColor.GRAY))
                 .append(Exhibit.blockName(block.getKey()).color(NamedTextColor.GRAY)));
         return text.build();
     }
 
-    /** How much of the bar has a color. Only a broken tool has an empty bar. */
+    /** How much of the bar has a color. It is only empty at the last point. */
     static int filled(int left, int max) {
         return left <= 1 ? 0 : Math.clamp((long) left * BAR_LENGTH / max, 1, BAR_LENGTH);
     }

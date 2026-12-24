@@ -33,7 +33,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 /**
- * Shows tools in item frames as 3D objects. The real tool stays in the frame, which is hidden,
+ * Shows tools, armor, bows and elytra in item frames as 3D objects. The real item stays in the frame, which is hidden,
  * so it drops like any other framed item, and nothing is lost without this plugin.
  */
 final class Showcases implements Listener {
@@ -91,7 +91,7 @@ final class Showcases implements Listener {
         if (old != null) close(old);
         if (!enabled || !frame.isValid()) return;
         ItemStack tool = frame.getItem();
-        if (!Tools.isTool(tool)) {
+        if (!Tools.fitsShowcase(tool)) {
             frame.getPersistentDataContainer().remove(MARK);
             return;
         }
@@ -115,11 +115,11 @@ final class Showcases implements Listener {
     public void onFrameChange(PlayerItemFrameChangeEvent event) {
         if (!enabled || event.getAction() != PlayerItemFrameChangeEvent.ItemFrameChangeAction.PLACE) return;
         Player player = event.getPlayer();
-        if (!Tools.isTool(event.getItemStack()) || player.isSneaking() || !player.hasPermission("toolmuseum.showcase")) return;
+        if (!Tools.fitsShowcase(event.getItemStack()) || player.isSneaking() || !player.hasPermission("toolmuseum.showcase")) return;
         ItemFrame frame = event.getItemFrame();
         // The tool is not in the frame yet.
         Bukkit.getScheduler().runTask(plugin, () -> {
-            if (!frame.isValid() || !Tools.isTool(frame.getItem())) return;
+            if (!frame.isValid() || !Tools.fitsShowcase(frame.getItem())) return;
             frame.getPersistentDataContainer().set(MARK, PersistentDataType.BOOLEAN, true);
             show(frame);
         });
@@ -159,7 +159,8 @@ final class Showcases implements Listener {
         Showcase showcase = byButton.get(event.getRightClicked().getUniqueId());
         if (showcase == null) return;
         event.setCancelled(true);
-        if (event.getHand() == EquipmentSlot.HAND) open.accept(event.getPlayer(), showcase.tool());
+        // Only tools have a list of blocks.
+        if (event.getHand() == EquipmentSlot.HAND && Tools.isTool(showcase.tool())) open.accept(event.getPlayer(), showcase.tool());
     }
 
     /** Hits the hidden frame instead, so the tool drops as usual, and protection plugins can stop it. */

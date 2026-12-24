@@ -34,6 +34,23 @@ class ToolsTest {
     }
 
     @Test
+    void knowsWhatFitsInAShowcase() {
+        for (String type : new String[]{"IRON_PICKAXE", "TURTLE_HELMET", "COPPER_CHESTPLATE", "IRON_LEGGINGS", "GOLDEN_BOOTS", "BOW", "CROSSBOW", "ELYTRA"}) {
+            assertTrue(Tools.fitsShowcase(type), type);
+        }
+        for (String type : new String[]{"AIR", "BOWL", "ARROW", "IRON_HORSE_ARMOR", "PLAYER_HEAD", "FILLED_MAP"}) assertFalse(Tools.fitsShowcase(type), type);
+    }
+
+    @Test
+    void onlyToolsAndElytraCountAsBroken() {
+        for (Material type : new Material[]{Material.ELYTRA, Material.IRON_CHESTPLATE, Material.BOW}) {
+            ItemStack item = new ItemStack(type);
+            Tools.setDurability(item, 1);
+            assertEquals(type == Material.ELYTRA, Tools.isBroken(item), type.name());
+        }
+    }
+
+    @Test
     void readsAndChangesDurability() {
         ItemStack tool = new ItemStack(Material.DIAMOND_PICKAXE);
         assertEquals(1561, Tools.durability(tool));

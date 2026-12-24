@@ -6,7 +6,7 @@ tools-never-break: true
 # The game downloads it from GitHub. Players can say no, and then see normal tools.
 resource-pack: true
 
-# Show tools that players put in item frames as 3D objects.
+# Show tools, armor, bows and elytra that players put in item frames as 3D objects.
 frame-showcase: true
 showcase-spins: true
 

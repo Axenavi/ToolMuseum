@@ -16,6 +16,7 @@ Put a tool in an item frame, and it becomes a slowly turning 3D object. Look at 
 
 - Right-click it for the full list of blocks.
 - Hit it to get the tool back, like with any item frame.
+- Armor, bows, crossbows and elytra work too. They show their durability, but no blocks.
 - Sneak while you put a tool in a frame to keep the normal look. Frames that were filled before version 1.1.0 stay as they are.
 
 ### Tools that never break
@@ -64,7 +65,7 @@ Edit `plugins/ToolMuseum/config.yml`, then run `/museum reload`:
 | --- | --- | --- |
 | `tools-never-break` | `true` | Tools stop at their last point of durability instead of breaking. |
 | `resource-pack` | `true` | Offers players the look for broken tools. |
-| `frame-showcase` | `true` | Shows tools in item frames as 3D objects. |
+| `frame-showcase` | `true` | Shows tools, armor, bows and elytra in item frames as 3D objects. |
 | `showcase-spins` | `true` | Turns the 3D tools slowly. |
 | `keep-broken-tools` | `true` | Only if `tools-never-break` is off: puts tools in the museum when they break. They cannot be taken back. |
 | `min-blocks` | `100` | Broken tools that broke fewer blocks than this are not kept. |
