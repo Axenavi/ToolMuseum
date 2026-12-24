@@ -1,0 +1,24 @@
+name: ToolMuseum
+version: '${project.version}'
+main: com.axena.toolmuseum.ToolMuseum
+api-version: '1.21.4'
+author: Axey
+description: A museum for your tools, with every block they have broken
+website: https://github.com/Axenavi/ToolMuseum
+commands:
+  museum:
+    description: A museum for your tools, with every block they have broken
+    usage: /museum [player|add|tool|reload]
+permissions:
+  toolmuseum.use:
+    description: Keep tools in a museum
+    default: true
+  toolmuseum.view:
+    description: Visit museums of other players
+    default: true
+  toolmuseum.reload:
+    description: Reload the config
+    default: op
+  toolmuseum.update:
+    description: Be told about new versions
+    default: op

@@ -1,0 +1,11 @@
+# Put tools in their owner's museum when they break.
+keep-broken-tools: true
+
+# Broken tools that broke fewer blocks than this are not kept.
+min-blocks: 100
+
+# How many tools fit in one museum, up to 45.
+max-tools: 45
+
+# Look for a newer version when the server starts, and tell admins about it.
+check-for-updates: true
